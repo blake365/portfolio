@@ -90,7 +90,7 @@ const projects: Project[] = [
 		repo: [],
 		title: "Backseat Geologist",
 		description:
-			"Backseat Geologist is an app that shows geologic maps and provides real time updates on the bedrock at the user's location as they travel. The app uses Macrostrat API data and built in iOS mapping and location services to provide a seamless native experience. Geology descriptions are created by processing the geologic data from Macrostrat and converting it in to a description or narrative with an LLM. Text to speech services are used to create audio from the generated descriptions. The app is built with swift and swiftUI. A node server hosted on cloudflare workers is used to handle the LLM, TTS, and various analytics. Additional features include offline routes, custom route creation, downloadable routes, multiple audience settings, and more.",
+			"Backseat Geologist is an app for iOS and Android that shows geologic maps and provides real time updates on the bedrock at the user's location as they travel. The app uses Macrostrat API data and built in iOS mapping and location services to provide a seamless native experience. Geology descriptions are created by processing the geologic data from Macrostrat and converting it in to a description or narrative with an LLM. Text to speech services are used to create audio from the generated descriptions. The app is built with Swift and SwiftUI on iOS and Kotlin on Android. A node server hosted on cloudflare workers is used to handle the LLM, TTS, and various analytics. Additional features include offline routes, custom route creation, downloadable routes, multiple audience settings, and more.",
 		type: "Swift",
 		stack: [
 			"Swift",
@@ -98,6 +98,7 @@ const projects: Project[] = [
 			"Core Location",
 			"Core Data",
 			"Swift Concurrency",
+			"Kotlin",
 			"Node.js",
 			"Hono",
 			"Cloudflare Workers",
@@ -105,6 +106,7 @@ const projects: Project[] = [
 			"Cloudflare Pages",
 			"Azure Text to Speech",
 			"Google Text to Speech",
+			"Google Maps API",
 			"MeloTTS",
 		],
 		live: "https://backseatgeologist.com",
