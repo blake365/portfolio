@@ -1,38 +1,41 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Portfolio site
 
-## Getting Started
+Blake Morgan's portfolio — a single static page built with [Astro](https://astro.build/)
+and [Tailwind CSS](https://tailwindcss.com/), deployed to
+[Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/)
+via Static Assets.
 
-First, run the development server:
+The site ships **zero JavaScript**: project data lives in `src/data/projects.ts`,
+images are optimized at build time by `astro:assets`, icons are inlined SVGs
+(`src/components/Icon.astro`), and the entrance fade-ins are pure CSS.
+
+## Develop
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+npm install
+npm run dev          # astro dev server at http://localhost:4321
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Build & preview
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build        # outputs static site to ./dist
+npm run preview      # serve ./dist locally via wrangler (Workers runtime)
+```
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Deploy (Cloudflare Workers)
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+The Worker serves the built `dist/` directory as Static Assets — there is no
+Worker script. Configuration lives in `wrangler.jsonc`.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```bash
+npm run deploy       # runs `astro build` then `wrangler deploy`
+```
 
-## Learn More
+First-time setup: run `npx wrangler login` to authenticate, then `npm run deploy`.
 
-To learn more about Next.js, take a look at the following resources:
+## Editing content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Add or change projects in `src/data/projects.ts`. Drop screenshots/hero images in
+`src/assets/` and import them in that file so Astro can optimize them. Sidebar
+key SVGs and the favicon live in `public/` (referenced by absolute path).

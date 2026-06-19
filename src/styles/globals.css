@@ -3,5 +3,27 @@
 @tailwind utilities;
 
 html {
-    background-color: #5A6F79;
+	background-color: #5a6f79;
+}
+
+/* Fade-in on load — replaces the framer-motion entrance animations. */
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.fade-in {
+	opacity: 0;
+	animation: fade-in 1.5s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fade-in {
+		animation: none;
+		opacity: 1;
+	}
 }
