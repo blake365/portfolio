@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "portfolio-site",
+	"name": "portfolio",
 	"compatibility_date": "2025-06-01",
 	// Serve the statically built Astro site (./dist) via Cloudflare Workers
 	// Static Assets. No Worker script needed for a fully static site.
