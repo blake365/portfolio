@@ -5,15 +5,11 @@
 /.pnp
 .pnp.js
 
-# testing
-/coverage
+# build output
+/dist
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
+# astro
+.astro/
 
 # misc
 .DS_Store
@@ -28,9 +24,6 @@ yarn-error.log*
 # local env files
 .env*.local
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# cloudflare / wrangler
+.wrangler
+.dev.vars

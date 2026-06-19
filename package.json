@@ -2,29 +2,23 @@
   "name": "portfolio-site",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "deploy": "astro build && wrangler deploy",
+    "astro": "astro"
   },
   "dependencies": {
-    "@headlessui/react": "^1.7.17",
-    "@tabler/icons-react": "^2.14.0",
-    "@types/node": "18.14.6",
-    "@types/react": "18.0.28",
-    "@types/react-dom": "18.0.11",
-    "framer-motion": "^10.2.3",
-    "next": "^13.5.6",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "react-modal-image": "^2.6.0",
-    "typescript": "4.9.5"
+    "@astrojs/tailwind": "^5.1.5",
+    "astro": "^5.13.0",
+    "tailwindcss": "^3.4.17"
   },
   "devDependencies": {
-    "@octokit/core": "^4.2.0",
-    "autoprefixer": "^10.4.13",
-    "postcss": "^8.4.21",
-    "tailwindcss": "^3.3.1"
+    "@astrojs/check": "^0.9.9",
+    "sharp": "^0.34.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.0.0"
   }
 }
