@@ -17,6 +17,10 @@ import usgsQuakesDark from "../assets/usgs-quakes-dark.webp";
 import atlparksHome from "../assets/atlparks-home.webp";
 import atlparksSearch from "../assets/atlparks-search.webp";
 import atlparksPage from "../assets/atlparks-page.webp";
+import depositionalCanyon from "../assets/depositional-canyon.webp";
+import depositionalCollision from "../assets/depositional-collision.webp";
+import depositionalInspect from "../assets/depositional-inspect.webp";
+import depositionalPostcard from "../assets/depositional-postcard.webp";
 
 export type Project = {
 	title: string;
@@ -31,6 +35,31 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+	{
+		title: "Depositional",
+		description:
+			"Depositional is a geology puzzle game for iPhone, iPad, Mac and Windows. You build a cross-section of a basin one age at a time. Each turn you play one of three cards, like Sea Rises, Dry Spell or Volcano Erupts, and a short time-lapse shows grains settling and sorting into a new layer. The sixteen levels are based on real places, including the Grand Canyon, the Burgess Shale, the India-Asia collision and Nevada's Carlin gold deposits. Each place has its own starting landscape, deck of cards and ten optional goals. Tap any layer to read how it formed. /n I built the game in Godot with GDScript. The sedimentation model handles grain sorting, side-by-side environments, reefs, salt, erosion, faults, volcanoes and metamorphism under burial or next to magma. The App Store version is free with one in-app purchase for the full game, handled through a StoreKit 2 plugin. The landing page is an Astro site on Cloudflare Workers. Windows players can download a free demo or buy the full game through Stripe Checkout, and a Worker serves the downloads from R2 and counts them in D1.",
+		type: "Game",
+		stack: [
+			"Godot",
+			"GDScript",
+			"StoreKit 2",
+			"Astro",
+			"Cloudflare Workers",
+			"Cloudflare D1",
+			"Cloudflare R2",
+			"Stripe",
+		],
+		live: "https://playdepositional.com",
+		github: [],
+		sidebar: "627-K.svg",
+		screenshots: [
+			depositionalCanyon,
+			depositionalCollision,
+			depositionalInspect,
+			depositionalPostcard,
+		],
+	},
 	{
 		title: "Smithsonian Volcanoes MCP Server",
 		description:
