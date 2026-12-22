@@ -25,14 +25,25 @@ npm run preview      # serve ./dist locally via wrangler (Workers runtime)
 
 ## Deploy (Cloudflare Workers)
 
-The Worker serves the built `dist/` directory as Static Assets — there is no
-Worker script. Configuration lives in `wrangler.jsonc`.
+The Worker `portfolio` serves the built `dist/` directory as Static Assets.
+There is no Worker script. Configuration lives in `wrangler.jsonc`, and the
+site is live at https://www.blakemorgan.rocks.
+
+**Pushing to `main` deploys the site.** Cloudflare Workers Builds is connected
+to this repo in the Cloudflare dashboard. It builds and deploys each push to
+`main`, and the result shows up as a "Workers Builds: portfolio" check on the
+commit in GitHub. The build settings and the custom domain are set in the
+dashboard, not in this repo.
+
+To deploy from your machine without pushing:
 
 ```bash
 npm run deploy       # runs `astro build` then `wrangler deploy`
 ```
 
-First-time setup: run `npx wrangler login` to authenticate, then `npm run deploy`.
+Run `npx wrangler login` once first. Keep `name` in `wrangler.jsonc` set to
+`portfolio`, or `wrangler deploy` creates a new Worker instead of updating
+the live one.
 
 ## Editing content
 
