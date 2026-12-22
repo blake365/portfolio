@@ -1,194 +1,319 @@
 import type { ImageMetadata } from "astro";
 
-import slice1 from "../assets/slice1.png";
-import slice2 from "../assets/slice2.png";
-import slice3 from "../assets/slice3.png";
-import slice4 from "../assets/slice4.png";
-import cfb1 from "../assets/cfb1.webp";
-import cfb2 from "../assets/cfb2.webp";
-import cfb3 from "../assets/cfb3.webp";
-import cfb4 from "../assets/cfb4.webp";
-import promiHome from "../assets/promi-home.webp";
-import promiExplore from "../assets/promi-explore.webp";
-import promiDark from "../assets/promi-dark.webp";
-import usgsQuakesHome from "../assets/usgs-quakes-home.webp";
-import usgsQuakesPage from "../assets/usgs-quakes-page.webp";
-import usgsQuakesDark from "../assets/usgs-quakes-dark.webp";
-import atlparksHome from "../assets/atlparks-home.webp";
-import atlparksSearch from "../assets/atlparks-search.webp";
-import atlparksPage from "../assets/atlparks-page.webp";
-import depositionalCanyon from "../assets/depositional-canyon.webp";
-import depositionalCollision from "../assets/depositional-collision.webp";
-import depositionalInspect from "../assets/depositional-inspect.webp";
-import depositionalPostcard from "../assets/depositional-postcard.webp";
+import depoArc from "../assets/depositional/01_arc.png";
+import depoGold from "../assets/depositional/12_gold.png";
+import depoPlaces from "../assets/depositional/08_places.png";
+import depoCabinet from "../assets/depositional/09_cabinet.png";
+import depoCollision from "../assets/depositional/10_collision.png";
+import depoGlacialLake from "../assets/depositional/11_glacial_lake.png";
+import depoJournal from "../assets/depositional/05_journal.png";
+import depoPostcard from "../assets/depositional/07_postcard.png";
+import bsgMap from "../assets/backseat/main-map.png";
+import bsgRoute from "../assets/backseat/v2-saved-route.jpg";
+import bsgMapsHere from "../assets/backseat/v2-2-maps-here.jpg";
+import bsgPaleo from "../assets/backseat/v2-paleogeography.jpg";
+import fishCreekPrinted from "../assets/xsection/fish-creek-C-printed.png";
+import fishCreekExtracted from "../assets/xsection/fish-creek-C-extracted.png";
+import moccasinPrinted from "../assets/xsection/moccasin-A-printed.png";
+import moccasinExtracted from "../assets/xsection/moccasin-A-extracted.png";
 
-export type Project = {
-	title: string;
-	description: string;
-	type: string;
-	stack: string[];
-	live?: string;
-	github: string[];
-	/** Filename of the sidebar SVG in /public used as a background image. */
-	sidebar: string;
-	screenshots: ImageMetadata[];
+/**
+ * A link with no href renders as a highlighted "fill in" placeholder, so
+ * missing links stay visible until they're added.
+ */
+export type Link = { label: string; href?: string };
+
+export type Kind = "game" | "app" | "data" | "map" | "tool";
+
+/** Lithology pattern (an SVG in /public) and label for each kind. */
+export const lithology: Record<Kind, { pattern: string; label: string }> = {
+	game: { pattern: "627-K.svg", label: "Game" },
+	app: { pattern: "317-K.svg", label: "Mobile app" },
+	data: { pattern: "230-K.svg", label: "Open data" },
+	map: { pattern: "306-K.svg", label: "Map tool" },
+	tool: { pattern: "303-K.svg", label: "MCP server" },
 };
 
-export const projects: Project[] = [
+export type Status = "Active" | "Maintained" | "Dormant";
+
+/**
+ * Map-unit identity and dated span. `from`/`to` are YYYY-MM; leave `to` off
+ * for ongoing work. Spans default to GitHub repo creation → last push.
+ */
+type Unit = {
+	symbol: string;
+	color: string;
+	from: string;
+	to?: string;
+};
+
+export const yearOf = (u: { from: string }) => u.from.slice(0, 4);
+
+/**
+ * A flagship project: a large card on the home page plus its own page.
+ * Products (the game and the app) list `features`; open-source projects list
+ * `internals` and `stack` instead.
+ */
+export type Flagship = Unit & {
+	slug: string;
+	title: string;
+	tagline: string;
+	kind: Kind;
+	status: Status;
+	/** Two or three sentences for the home page. */
+	summary: string;
+	/** Full write-up for the project page; one string per paragraph. */
+	body: string[];
+	/** What you can do with it. Shown for products. */
+	features?: string[];
+	/** How it works under the hood. Shown for open-source projects. */
+	internals?: string[];
+	facts: { label: string; value: string }[];
+	platforms: string[];
+	/** Heading for `platforms` in the facts list. Defaults to "Runs on". */
+	platformsLabel?: string;
+	stack?: string[];
+	links: Link[];
+	screenshots: { src: ImageMetadata; alt: string; caption?: string }[];
+	/** How many screenshots the home page shows. Defaults to 4. */
+	homeShots?: number;
+	/**
+	 * "wide" for landscape game shots, "phone" for portrait app shots,
+	 * "section" for before/after pairs of long, short cross sections.
+	 */
+	shotShape: "wide" | "phone" | "section";
+};
+
+/** A smaller open-source project: one entry in the tools card. */
+export type Tool = Unit & {
+	title: string;
+	kind: Kind;
+	oneLiner: string;
+	stack: string[];
+	/** The first link is the title's; the rest are listed after the stack. */
+	links: Link[];
+};
+
+export const flagships: Flagship[] = [
 	{
+		slug: "depositional",
 		title: "Depositional",
-		description:
-			"Depositional is a geology puzzle game for iPhone, iPad, Mac and Windows. You build a cross-section of a basin one age at a time. Each turn you play one of three cards, like Sea Rises, Dry Spell or Volcano Erupts, and a short time-lapse shows grains settling and sorting into a new layer. The sixteen levels are based on real places, including the Grand Canyon, the Burgess Shale, the India-Asia collision and Nevada's Carlin gold deposits. Each place has its own starting landscape, deck of cards and ten optional goals. Tap any layer to read how it formed. /n I built the game in Godot with GDScript. The sedimentation model handles grain sorting, side-by-side environments, reefs, salt, erosion, faults, volcanoes and metamorphism under burial or next to magma. The App Store version is free with one in-app purchase for the full game, handled through a StoreKit 2 plugin. The landing page is an Astro site on Cloudflare Workers. Windows players can download a free demo or buy the full game through Stripe Checkout, and a Worker serves the downloads from R2 and counts them in D1.",
-		type: "Game",
-		stack: [
-			"Godot",
-			"GDScript",
-			"StoreKit 2",
-			"Astro",
-			"Cloudflare Workers",
-			"Cloudflare D1",
-			"Cloudflare R2",
-			"Stripe",
+		tagline: "A geology puzzle game. Build a basin one age at a time.",
+		kind: "game",
+		symbol: "Dp",
+		color: "#E9B872",
+		from: "2026-10",
+		status: "Active",
+		summary:
+			"Recreate famous geological places across the Earth. Each turn you play an Age Card, like Sea Rises, Dry Spell or Volcano Erupts, and watch the basin fill with a new layer. Then tap any layer to read what rock it is, when it formed and why.",
+		body: [
+			"Depositional is a geology puzzle game. You shape a basin over deep time, one age at a time. Each turn you're dealt three Age Cards: the sea rises, a dry spell sets in, or a volcano erupts. A short time-lapse plays out across the basin. Rivers drop gravel near the mountains, sand at the shore and mud offshore, shells pile up in warm shallows, and a drying lagoon crusts over with salt.",
+			"Nothing is scripted. The simulation follows the same rules geologists use to make sense of real rocks, so the same card can do different things depending on what's already there. Tap any layer to learn what rock it is, when it formed and why.",
+			"There are sixteen places, based on real ones: the Grand Canyon, the Burgess Shale, the India-Asia collision, Nevada's gold country, the last days of the dinosaurs and more. Each has its own bedrock, climate, deck of cards and ten challenges. Finish them and their cards join a sandbox where you can play for up to a hundred ages.",
 		],
-		live: "https://playdepositional.com",
-		github: [],
-		sidebar: "627-K.svg",
+		features: [
+			"Play one of three Age Cards each turn and watch a new layer settle",
+			"Sixteen real places, each with its own deck and ten challenges",
+			"Tap any layer to read how it formed; collect specimens in a cabinet",
+			"A sandbox with every card you've unlocked, for up to a hundred ages",
+		],
+		facts: [
+			{ label: "Real places", value: "16" },
+			{ label: "To start", value: "Free" },
+			{ label: "Full game", value: "$4.99" },
+		],
+		platforms: ["iPhone", "iPad", "Mac", "Windows"],
+		links: [
+			{ label: "playdepositional.com", href: "https://playdepositional.com" },
+			{ label: "App Store", href: "https://apps.apple.com/app/id6818652659" },
+			{
+				label: "Steam",
+				href: "https://store.steampowered.com/app/5775100/Depositional_A_geology_puzzle_sim/",
+			},
+			{ label: "Windows demo", href: "https://playdepositional.com/#download" },
+		],
 		screenshots: [
-			depositionalCanyon,
-			depositionalCollision,
-			depositionalInspect,
-			depositionalPostcard,
+			{ src: depoArc, alt: "Island Arc: a volcano rising over a deep trench, with three Age Cards in hand" },
+			{ src: depoGold, alt: "Gold Country: faulted, folded layers under a range of mountains" },
+			{ src: depoPlaces, alt: "Choosing a place: Canyon Country, Glacial Lake, A Chalky Sea and more" },
+			{ src: depoCabinet, alt: "The Cabinet, a shelf of collected rock specimens" },
+			{ src: depoCollision, alt: "The Collision: two plates crumpling layers into mountains" },
+			{ src: depoGlacialLake, alt: "Glacial Lake, with a rare Supervolcano card beside the hand" },
+			{ src: depoJournal, alt: "The field journal, open on limestone" },
+			{ src: depoPostcard, alt: "A postcard of a finished section in Canyon Country" },
 		],
+		shotShape: "wide",
 	},
 	{
-		title: "Smithsonian Volcanoes MCP Server",
-		description:
-			"An MCP server for the Smithsonian Global Volcanism Program. Add the server to a client like Claude and you can ask it natural language questions about volcanoes and data will be fetched from the Smithsonian Global Volcanism Program to provide volcano data as context to the model.",
-		type: "MCP Server",
-		stack: ["Typescript", "MCP", "Claude"],
-		github: ["https://github.com/blake365/volcanoes-mcp"],
-		sidebar: "303-K.svg",
-		screenshots: [],
-	},
-	{
+		slug: "backseat-geologist",
 		title: "Backseat Geologist",
-		description:
-			"Backseat Geologist is an app for iOS and Android that shows geologic maps and provides real time updates on the bedrock at the user's location as they travel. The app uses Macrostrat API data and built in iOS mapping and location services to provide a seamless native experience. Geology descriptions are created by processing the geologic data from Macrostrat and converting it in to a description or narrative with an LLM. Text to speech services are used to create audio from the generated descriptions. The app is built with Swift and SwiftUI on iOS and Kotlin on Android. A node server hosted on cloudflare workers is used to handle the LLM, TTS, and various analytics. Additional features include offline routes, custom route creation, downloadable routes, multiple audience settings, and more.",
-		type: "Swift",
-		stack: [
-			"Swift",
-			"SwiftUI",
-			"Core Location",
-			"Core Data",
-			"Swift Concurrency",
-			"Kotlin",
-			"Node.js",
-			"Hono",
-			"Cloudflare Workers",
-			"Cloudflare D1",
-			"Cloudflare Pages",
-			"Azure Text to Speech",
-			"Google Text to Speech",
-			"Google Maps API",
-			"MeloTTS",
+		tagline: "A geologist in your passenger seat.",
+		kind: "app",
+		symbol: "Bg",
+		color: "#A9CF7E",
+		from: "2025-05",
+		status: "Active",
+		summary:
+			"As you travel, Backseat Geologist tells you what rock you're crossing, how it got there and how old it is. It's hands free, works offline on saved routes, and covers pretty much anywhere.",
+		body: [
+			"As you travel, Backseat Geologist tells you what rock you're crossing, how it got there and how old it is. The descriptions play as audio, so you can listen without looking at the screen, with Siri, a home-screen widget and playback in the background.",
+			"Plan a drive before you leave: pick a ready-made route from experienced geologists, or build your own drive or hike, and save it with its descriptions and audio for when there's no signal. At an overlook, no route is needed. Point your phone at the view and it explains the geology you're looking at.",
+			"Tap anywhere on the geologic map to see the rock's description, where that spot sat on the globe when the rock formed, fossils found nearby, faults and the published map it all came from. Choose Kids, General or Enthusiast for how much detail you want, in any of seven languages. It's free to download, with paid plans for a higher quality voice and longer routes.",
 		],
-		live: "https://backseatgeologist.com",
-		github: [],
-		sidebar: "317-K.svg",
-		screenshots: [slice1, slice2, slice3, slice4],
+		features: [
+			"Narrates the rock you're crossing as you drive, hands free",
+			"Curated routes from geologists, or build your own and save it offline",
+			"Overlook Mode: point your phone at the view and hear the geology",
+			"Kids, General or Enthusiast detail, in seven languages",
+		],
+		facts: [
+			{ label: "App Store", value: "4.7 ★" },
+			{ label: "Downloads", value: "20,000+" },
+			{ label: "Languages", value: "7" },
+		],
+		platforms: ["iPhone", "iPad", "Android"],
+		links: [
+			{ label: "backseatgeologist.com", href: "https://backseatgeologist.com" },
+			{ label: "App Store", href: "https://apps.apple.com/app/backseat-geologist/id6746209605" },
+			{
+				label: "Google Play",
+				href: "https://play.google.com/store/apps/details?id=com.blake.backseatgeologist",
+			},
+			{ label: "Blog", href: "https://backseatgeologist.com/blog" },
+		],
+		screenshots: [
+			{ src: bsgMap, alt: "The geologic map over San Francisco, with the play button to start narration" },
+			{ src: bsgRoute, alt: "Playing a saved route along the Jurassic Coast, narrating the Lias Group" },
+			{ src: bsgMapsHere, alt: "The Kaibab Formation, with every published map that covers the spot" },
+			{ src: bsgPaleo, alt: "Paleogeography: where the spot sat on the globe when the rock formed" },
+		],
+		shotShape: "phone",
 	},
 	{
-		title: "Macrostrat MCP Server",
-		description:
-			"An MCP server for the Macrostrat geology API. Add the server to a client like Claude and you can ask it natural language questions about the geology of a location and data will be fetched from the Macrostrat API to provide geological data as context to the model.",
-		type: "MCP Server",
-		stack: ["Typescript", "MCP", "Claude"],
-		github: ["https://github.com/blake365/macrostrat-mcp"],
-		sidebar: "303-K.svg",
-		screenshots: [],
+		slug: "xsection-extractor",
+		title: "Cross Section Extractor",
+		tagline: "Reads the cross sections drawn on geologic maps and turns them into open data.",
+		kind: "data",
+		symbol: "Xs",
+		color: "#D7A3B6",
+		from: "2026-12",
+		status: "Active",
+		summary:
+			"More than nine thousand US geologic maps have cross sections drawn in the margin, and they only exist as pictures in PDFs. This reads them: where each section's line runs on the ground, its scale, and every rock unit as a polygon with the map's own symbol, name and age. Each section is checked against USGS elevation data before it ships. I'm building it to feed Backseat Geologist.",
+		body: [
+			"Geologic maps are published with cross sections drawn in the margin: a slice through the ground along a line on the map, showing which rock unit lies where at depth. More than nine thousand maps of the United States have them, and as far as I could find, nobody serves them as data. They exist only as drawings on PDFs.",
+			"The extractor reads those drawings. For each section it works out where the line runs on the ground, the vertical scale and where sea level is, the rock units as polygons in distance along the line and elevation (each with the map's own symbol, name, age and description), and the faults and contacts between them.",
+			"Then it checks its own work. A section that has been placed and scaled correctly has to match the USGS 3DEP elevation model along its line, so every section gets a pass, review or fail from that comparison. The output is open data in GeoPackage, GeoJSON, JSON and PNG, aligned with the USGS Geologic Map Schema (GeMS). The repo publishes its failure rates alongside its results.",
+		],
+		internals: [
+			"Finds the section on a map plate and reads its line, vertical scale and sea level",
+			"Names units from vector fills, OCR on scans, or a vision model for century-old folios",
+			"Checks each section's ground surface against the USGS 3DEP elevation model",
+			"Writes GeMS-aligned GeoPackage and JSON; a review tool keeps human corrections",
+		],
+		facts: [
+			{ label: "Sections", value: "589" },
+			{ label: "USGS maps", value: "233" },
+			{ label: "Maps with sections", value: "9,454" },
+		],
+		platforms: ["GeoPackage", "GeoJSON", "JSON", "PNG"],
+		platformsLabel: "Formats",
+		stack: ["Python", "OpenCV", "PyMuPDF", "Shapely", "pyproj", "SciPy", "USGS 3DEP"],
+		links: [
+			{ label: "GitHub", href: "https://github.com/blake365/xsection-extractor" },
+			{ label: "Data releases", href: "https://github.com/blake365/xsection-extractor/releases" },
+			{ label: "Format spec", href: "https://github.com/blake365/xsection-extractor/blob/main/SPEC.md" },
+		],
+		screenshots: [
+			{
+				src: fishCreekPrinted,
+				alt: "Cross section C–C′ of the Fish Creek Reservoir quadrangle, Idaho, as printed on the USGS map",
+				caption: "Fish Creek Reservoir C–C′, Idaho · as printed (USGS SIM-3191)",
+			},
+			{
+				src: fishCreekExtracted,
+				alt: "The same section drawn from the extracted data, with unit labels, faults and the 3DEP ground surface",
+				caption: "As extracted: 15 units, 13 faults, 20 m RMSE against 3DEP over 12 km",
+			},
+			{
+				src: moccasinPrinted,
+				alt: "Cross section A–A′ of the Moccasin Mountains, Montana, as printed on a scanned 1982 USGS map",
+				caption: "Moccasin Mountains A–A′, Montana · as printed, a 1982 scan (USGS I-1362)",
+			},
+			{
+				src: moccasinExtracted,
+				alt: "The Moccasin Mountains section drawn from the extracted data",
+				caption: "As extracted: units read by OCR, 12 m RMSE against 3DEP over 10 km",
+			},
+		],
+		shotShape: "section",
+	},
+];
+
+/** Smaller open-source projects. */
+export const tools: Tool[] = [
+	{
+		title: "Geology Tile Renderer",
+		kind: "map",
+		symbol: "Gt",
+		color: "#8FC7B5",
+		from: "2026-12",
+		oneLiner:
+			"Draws Macrostrat's geologic map data as styled map tiles. Where a detailed map ends, it fills in with coarser geology, so the map carries on past the edge. It came out of the tile pipeline behind Backseat Geologist.",
+		stack: ["Node.js", "Canvas", "sharp", "Docker"],
+		links: [
+			{ label: "GitHub", href: "https://github.com/blake365/geology-tile-renderer" },
+			{
+				label: "My Macrostrat API pull request",
+				href: "https://github.com/UW-Macrostrat/macrostrat-api/pull/286",
+			},
+		],
 	},
 	{
-		title: "USGS Earthquakes MCP Server",
-		description:
-			"An MCP server for the USGS Earthquakes API. Add the server to a client like Claude and you can ask it natural language questions about earthquakes and fresh data will be fetched from the USGS API to provide context to the model.",
-		type: "MCP Server",
-		stack: ["Typescript", "MCP", "Claude"],
-		github: ["https://github.com/blake365/usgs-quakes-mcp"],
-		sidebar: "303-K.svg",
-		screenshots: [],
+		title: "Macrostrat MCP",
+		kind: "tool",
+		symbol: "Mm",
+		color: "#9DB8D9",
+		from: "2024-12",
+		to: "2026-08",
+		oneLiner: "The geology of any location, answered from Macrostrat.",
+		stack: ["TypeScript"],
+		links: [{ label: "GitHub", href: "https://github.com/blake365/macrostrat-mcp" }],
 	},
 	{
-		title: "CFB Sickos",
-		description:
-			"A site to see which college football games are most interesting to watch each week. Data is periodically fetched from the cfb data API. Visitors can select from a series of emojis to impact the interest score of each game. During games, a live updating scoreboard is shown. Users can select favorite teams and see a selection of team stats. Games can viewed by team or conference and sorted by interest score or date. A card and table view are available for the game data. /n The site is mostly client side rendered to keep data as up to date as possible. The Bun server handles data fetching with the cfb data API and stores the data in a postgres database to limit direct calls to the external API. User reaction data is stored in the database and measures are taken to rate limit interactions.",
-		type: "Full Stack",
-		stack: [
-			"Typescript",
-			"Next.js",
-			"Tailwind CSS",
-			"Shadcn",
-			"React Query",
-			"Bun",
-			"Hono",
-			"Postgres",
-			"Drizzle ORM",
-		],
-		github: [
-			"https://github.com/blake365/cfb",
-			"https://github.com/blake365/cfb-server",
-		],
-		sidebar: "306-K.svg",
-		screenshots: [cfb1, cfb2, cfb3, cfb4],
+		title: "USGS Earthquakes MCP",
+		kind: "tool",
+		symbol: "Mq",
+		color: "#C9A6D6",
+		from: "2024-12",
+		to: "2026-08",
+		oneLiner: "Fresh earthquake data from the USGS API.",
+		stack: ["TypeScript"],
+		links: [{ label: "GitHub", href: "https://github.com/blake365/usgs-quakes-mcp" }],
 	},
 	{
-		title: "NeoPromisance",
-		description:
-			"A remake of a classic multiplayer turn based game translated from PHP to full stack javascript. While the game mechanic formulas are taken from the original PHP code, many systems were written from scratch or heavily modified. The game revolves around players building empires, managing resources, interacting with one another, and competing to achieve the highest net worth among all participants. /n The front end is built with React and Vite for the single page application experience. User and empire data is managed with Redux Toolkit. The back end is a Typescript Node.js Express server with a Postgres database. TypeORM is used to communicate with the database. The project is split into two repos, one for the front end and one for the back end.",
-		type: "Full Stack",
-		stack: [
-			"React",
-			"Vite",
-			"Mantine UI",
-			"Redux Toolkit",
-			"Typescript",
-			"Node",
-			"Express",
-			"Postgres",
-			"TypeORM",
-		],
-		github: [
-			"https://github.com/blake365/promisance_front",
-			"https://github.com/blake365/typescript_promisance",
-		],
-		sidebar: "306-K.svg",
-		screenshots: [promiHome, promiExplore, promiDark],
+		title: "Smithsonian Volcanoes MCP",
+		kind: "tool",
+		symbol: "Mv",
+		color: "#E39A86",
+		from: "2025-08",
+		to: "2026-08",
+		oneLiner: "Volcanoes and eruptions from the Global Volcanism Program.",
+		stack: ["TypeScript"],
+		links: [{ label: "GitHub", href: "https://github.com/blake365/volcanoes-mcp" }],
 	},
 	{
-		title: "USGS Quakes",
-		description:
-			"This site is built with Next.js and Tailwind CSS to display data from the USGS Earthquakes API. The site showcases a featured earthquake, displays the ten most recent earthquakes above a certain magnitude, and offers a search filter for exploring the entire earthquake catalog. SWR is used to check for new recent earthquakes without reloading the site. Each quake has a details page that shows either a shakemap or the location as well as recent nearby quakes. The event descriptions include human impact and a tectonic summary based on available data, providing users with comprehensive earthquake insights.",
-		type: "Front End",
-		stack: ["Next.js", "Server Side Rendering", "Tailwind CSS"],
-		live: "http://usgs-quakes.netlify.app",
-		github: ["https://github.com/blake365/usgs_quakes"],
-		sidebar: "427-K.svg",
-		screenshots: [usgsQuakesHome, usgsQuakesPage, usgsQuakesDark],
-	},
-	{
-		title: "Atlanta Parks",
-		description:
-			"A site built with Next.js, Supabase, and Mantine UI components. The site utilizes static site generation, loading data from the Supabase database during the build process. It includes an admin page feature enabling park management, including adding, editing, and deleting parks. The site has a search page that allows filtering from many different criteria, full text search of the park descriptions, and a location search to find parks near the user. I compiled the data to create a valuable resource for Atlanta residents, enhancing their access to park information. Users can also submit information about parks to add or correct any details.",
-		type: "Serverless",
-		stack: [
-			"Next.js",
-			"Static Site Generation",
-			"Supabase",
-			"Postgres",
-			"Mantine UI",
+		title: "Options Chain MCP",
+		kind: "tool",
+		symbol: "Mo",
+		color: "#E3D07F",
+		from: "2025-03",
+		to: "2026-08",
+		oneLiner: "The odd one out: stock option chains and prices. Read-only, so it can't place trades.",
+		stack: ["TypeScript", "Cloudflare Workers"],
+		links: [
+			{ label: "GitHub", href: "https://github.com/blake365/options-chain" },
+			{ label: "npm", href: "https://www.npmjs.com/package/options-chain-mcp" },
 		],
-		live: "http://atlparks.vercel.app",
-		github: ["https://github.com/blake365/atlparks"],
-		sidebar: "230-K.svg",
-		screenshots: [atlparksHome, atlparksSearch, atlparksPage],
 	},
 ];

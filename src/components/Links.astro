@@ -1,0 +1,26 @@
+---
+import type { Link } from "../data/projects";
+
+interface Props {
+	links: Link[];
+	class?: string;
+}
+
+const { links, class: className } = Astro.props;
+---
+
+<ul class:list={["flex flex-wrap gap-x-3 gap-y-1 text-sm", className]}>
+	{
+		links.map((l) => (
+			<li>
+				{l.href ? (
+					<a href={l.href} class="ink-link" target="_blank" rel="noopener">
+						{l.label} ↗
+					</a>
+				) : (
+					<span class="tbd text-xs">{l.label}</span>
+				)}
+			</li>
+		))
+	}
+</ul>

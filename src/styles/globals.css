@@ -4,26 +4,54 @@
 
 html {
 	background-color: #5a6f79;
+	color-scheme: light;
 }
 
-/* Fade-in on load — replaces the framer-motion entrance animations. */
+body {
+	color: #1f1d1a;
+}
+
+@layer components {
+	.card {
+		@apply border-2 border-rule bg-paper shadow-[5px_5px_0_rgba(0,0,0,0.22)];
+	}
+
+	/* Small uppercase label for section kickers and data keys. */
+	.log-label {
+		@apply font-mono text-[11px] uppercase tracking-[0.08em] text-pencil;
+	}
+
+	.ink-link {
+		@apply text-moss underline decoration-moss/40 underline-offset-2 hover:decoration-moss;
+	}
+
+	/* Placeholder for content still to be filled in. Visible on purpose. */
+	.tbd {
+		@apply inline-block rounded-sm border border-dashed border-rust bg-[#F6D9A8]/60 px-1 text-rust;
+	}
+	.tbd::after {
+		content: " · fill in";
+		@apply font-mono text-[10px] uppercase;
+	}
+}
+
 @keyframes fade-in {
 	from {
 		opacity: 0;
+		transform: translateY(6px);
 	}
 	to {
 		opacity: 1;
+		transform: none;
 	}
 }
 
 .fade-in {
-	opacity: 0;
-	animation: fade-in 1.5s ease forwards;
+	animation: fade-in 0.6s ease both;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.fade-in {
 		animation: none;
-		opacity: 1;
 	}
 }

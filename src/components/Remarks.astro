@@ -1,0 +1,54 @@
+---
+import { yearOf, type Flagship, type Status } from "../data/projects";
+import Links from "./Links.astro";
+
+interface Props {
+	project: Flagship;
+	/** Show the full stack instead of the first few items. */
+	fullStack?: boolean;
+}
+
+const { project, fullStack = false } = Astro.props;
+
+const dot: Record<Status, string> = {
+	Active: "bg-emerald-600",
+	Maintained: "bg-amber-500",
+	Dormant: "bg-stone-400",
+};
+
+const stack = project.stack ?? [];
+const shownStack = fullStack ? stack : stack.slice(0, 5);
+const moreStack = stack.length - shownStack.length;
+---
+
+<div class="grid grid-cols-3 gap-2">
+	{
+		project.facts.map((f) => (
+			<div class="border border-rule/40 bg-paper/70 px-2.5 py-2">
+				<div class="font-serif text-base font-semibold leading-tight">{f.value}</div>
+				<div class="log-label mt-0.5">{f.label}</div>
+			</div>
+		))
+	}
+</div>
+<dl class="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-sm">
+	<dt class="log-label pt-0.5">Status</dt>
+	<dd class="flex items-center gap-1.5">
+		<span class:list={["inline-block h-2 w-2 rounded-full", dot[project.status]]}></span>
+		{project.status}, since {yearOf(project)}
+	</dd>
+	<dt class="log-label pt-0.5">{project.platformsLabel ?? "Runs on"}</dt>
+	<dd>{project.platforms.join(" · ")}</dd>
+	{
+		stack.length > 0 && (
+			<>
+				<dt class="log-label pt-0.5">Built with</dt>
+				<dd>
+					{shownStack.join(", ")}
+					{moreStack > 0 && <span class="text-pencil"> +{moreStack}</span>}
+				</dd>
+			</>
+		)
+	}
+</dl>
+<Links links={project.links} class="mt-3" />

@@ -1,0 +1,102 @@
+---
+import { Image } from "astro:assets";
+import type { Flagship } from "../data/projects";
+
+interface Props {
+	project: Flagship;
+	/** Larger images, and every section pair, for the project page. */
+	large?: boolean;
+	eager?: boolean;
+}
+
+const { project, large = false, eager = false } = Astro.props;
+const [first, ...rest] = project.screenshots;
+const homeRest = rest.slice(0, (project.homeShots ?? 4) - 1);
+const loading = eager ? "eager" : "lazy";
+const frame = "border-[1.5px] border-rule bg-beige";
+
+// Section shots come in printed/extracted pairs; the home page shows one pair.
+const pairs: (typeof project.screenshots)[] = [];
+for (let i = 0; i < project.screenshots.length; i += 2) {
+	pairs.push(project.screenshots.slice(i, i + 2));
+}
+const shownPairs = large ? pairs : pairs.slice(0, 1);
+---
+
+{
+	project.shotShape === "wide" && large && (
+		<div class="grid gap-3 sm:grid-cols-2">
+			{project.screenshots.map((s, i) => (
+				<Image
+					src={s.src}
+					alt={s.alt}
+					widths={[640, 960, 1400]}
+					sizes="(min-width: 640px) 50vw, 100vw"
+					class={`${frame} w-full`}
+					loading={i < 2 ? loading : "lazy"}
+				/>
+			))}
+		</div>
+	)
+}
+{
+	project.shotShape === "wide" && !large && (
+		<div class="space-y-2">
+			<Image
+				src={first.src}
+				alt={first.alt}
+				widths={[640, 960, 1400]}
+				sizes="(min-width: 1024px) 800px, 100vw"
+				class={`${frame} w-full`}
+				loading={loading}
+			/>
+			<div class="grid grid-cols-3 gap-2">
+				{homeRest.map((s) => (
+					<Image src={s.src} alt={s.alt} width={420} class={`${frame} w-full`} loading="lazy" />
+				))}
+			</div>
+		</div>
+	)
+}
+{
+	project.shotShape === "phone" && (
+		<div class="grid grid-cols-4 gap-2 sm:gap-3">
+			{project.screenshots.map((s, i) => (
+				<Image
+					src={s.src}
+					alt={s.alt}
+					width={large ? 440 : 300}
+					class="w-full rounded-[18%/8.5%] border-[1.5px] border-rule"
+					loading={i === 0 ? loading : "lazy"}
+				/>
+			))}
+		</div>
+	)
+}
+{
+	project.shotShape === "section" && (
+		<div class:list={[large ? "grid gap-6 lg:grid-cols-2" : "space-y-2"]}>
+			{shownPairs.map((pair, pi) => (
+				<div class="space-y-2">
+					{pair.map((s, i) => (
+						<figure class="border-[1.5px] border-rule bg-white">
+							<Image
+								src={s.src}
+								alt={s.alt}
+								widths={[640, 960, 1400]}
+								sizes={large ? "(min-width: 1024px) 600px, 100vw" : "(min-width: 1024px) 800px, 100vw"}
+								class="w-full"
+								loading={pi === 0 && i === 0 ? loading : "lazy"}
+							/>
+							{s.caption && (
+								<figcaption class="border-t border-rule/30 bg-paper px-2.5 py-1 font-mono text-[11px] text-pencil">
+									{s.caption}
+								</figcaption>
+							)}
+						</figure>
+					))}
+				</div>
+			))}
+		</div>
+	)
+}

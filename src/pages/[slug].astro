@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import Remarks from "../components/Remarks.astro";
+import Shots from "../components/Shots.astro";
+import UnitTag from "../components/UnitTag.astro";
+import { flagships, lithology, yearOf, type Flagship } from "../data/projects";
+
+export function getStaticPaths() {
+	return flagships.map((project) => ({
+		params: { slug: project.slug },
+		props: { project },
+	}));
+}
+
+interface Props {
+	project: Flagship;
+}
+
+const { project } = Astro.props;
+const index = flagships.indexOf(project);
+const next = flagships[(index + 1) % flagships.length];
+const list = project.features
+	? { title: "Features", lines: project.features }
+	: { title: "How it works", lines: project.internals ?? [] };
+---
+
+<Base title={`${project.title} · Blake Morgan`} description={project.tagline}>
+	<nav class="mb-4 flex items-center justify-between text-sm text-paper">
+		<a href="/" class="font-serif text-lg font-bold hover:underline">← Blake Morgan</a>
+		<a href={`/${next.slug}`} class="hover:underline">{next.title} →</a>
+	</nav>
+
+	<div class="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+		<header class="card p-5 sm:p-7 lg:col-span-12">
+			<div class="flex items-center gap-2.5">
+				<UnitTag symbol={project.symbol} color={project.color} size="lg" />
+				<p class="log-label">{lithology[project.kind].label} · {yearOf(project)}–</p>
+			</div>
+			<h1 class="mt-3 font-serif text-5xl font-bold leading-none sm:text-6xl">{project.title}</h1>
+			<p class="mt-2 text-xl text-ink/80">{project.tagline}</p>
+		</header>
+
+		<section
+			class="card p-4 sm:p-6 lg:col-span-12"
+			style={`background:linear-gradient(rgba(241,234,219,.55),rgba(241,234,219,.55)),url(/${lithology[project.kind].pattern}),${project.color}`}
+		>
+			<Shots project={project} large eager />
+		</section>
+
+		<article class="card p-5 sm:p-7 lg:col-span-8">
+			<div class="max-w-2xl space-y-4 leading-relaxed">
+				{project.body.map((para) => <p>{para}</p>)}
+			</div>
+
+			<h2 class="log-label mb-2 mt-8 !text-ink">{list.title}</h2>
+			<ul class="max-w-2xl space-y-1.5">
+				{
+					list.lines.map((line) => (
+						<li class="flex gap-2">
+							<span class="font-mono text-pencil">—</span>
+							<span>{line}</span>
+						</li>
+					))
+				}
+			</ul>
+		</article>
+
+		<aside class="card self-start p-5 sm:p-6 lg:col-span-4">
+			<h2 class="log-label mb-3 !text-ink">At a glance</h2>
+			<Remarks project={project} fullStack />
+		</aside>
+	</div>
+</Base>

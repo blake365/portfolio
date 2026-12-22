@@ -1,0 +1,91 @@
+---
+/**
+ * "Correlation of map units": every project as a bar on a shared time axis,
+ * filled with its unit color and lithology pattern. Youngest on top.
+ */
+import { flagships, tools, lithology } from "../data/projects";
+import UnitTag from "./UnitTag.astro";
+
+
+const toYears = (ym: string) => {
+	const [y, m] = ym.split("-").map(Number);
+	return y + (m - 1) / 12;
+};
+
+const now = new Date();
+const nowYears = now.getFullYear() + (now.getMonth() + now.getDate() / 31) / 12;
+const pct = (y: number) => `${(((y - START) / span) * 100).toFixed(2)}%`;
+
+const units = [...flagships, ...tools];
+const START = Math.min(...units.map((u) => Number(u.from.slice(0, 4))));
+const END = now.getFullYear() + 1;
+const span = END - START;
+
+const rows = units
+	.map((u) => {
+		const from = toYears(u.from);
+		// Give very short projects a visible minimum length (about 2 months),
+		// shifting the start back if needed so the bar never passes the "now" line.
+		const end = Math.min(Math.max(u.to ? toYears(u.to) + 1 / 12 : nowYears, from + 1 / 6), nowYears);
+		return { u, from: Math.min(from, end - 1 / 6), to: end, ongoing: !u.to };
+	})
+	.sort((a, b) => b.from - a.from);
+
+const years = Array.from({ length: span + 1 }, (_, i) => START + i);
+---
+
+<div class="relative">
+	<!-- Year gridlines and labels -->
+	<div class="ml-36 sm:ml-60">
+		<div class="relative h-5">
+			{
+				years.map((y) => (
+					<span
+						class="absolute -translate-x-1/2 font-mono text-[11px] text-pencil"
+						style={`left:${pct(y)}`}
+					>
+						{y === END ? "" : `’${String(y).slice(2)}`}
+					</span>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="relative">
+		<div class="pointer-events-none absolute inset-y-0 left-36 right-0 sm:left-60" aria-hidden="true">
+			{
+				years.map((y) => (
+					<div class="absolute inset-y-0 border-l border-dashed border-rule/25" style={`left:${pct(y)}`} />
+				))
+			}
+			<div class="absolute inset-y-0 border-l-2 border-rust" style={`left:${pct(nowYears)}`}>
+				<span class="absolute -top-5 right-0 translate-x-1 font-mono text-[10px] uppercase text-rust">now</span>
+			</div>
+		</div>
+		<ul>
+		{
+			rows.map(({ u, from, to, ongoing }) => (
+				<li class="flex items-center py-[3px]">
+					<span class="flex w-36 shrink-0 items-center gap-2 pr-2 sm:w-60">
+						<UnitTag symbol={u.symbol} color={u.color} />
+						<span class="truncate text-xs sm:text-sm">{u.title}</span>
+					</span>
+					<span class="relative h-5 flex-1">
+						<span
+							class:list={[
+								"absolute inset-y-0 border-[1.5px] border-rule",
+								ongoing && "border-r-0",
+							]}
+							style={`left:${pct(from)};width:calc(${pct(to)} - ${pct(from)});background:url(/${lithology[u.kind].pattern}),${u.color}`}
+							title={`${u.from} – ${u.to ?? "now"}`}
+						/>
+					</span>
+				</li>
+			))
+		}
+		</ul>
+	</div>
+	<p class="mt-3 font-mono text-[11px] text-pencil">
+		Bars run from when each GitHub repo was created to its last push. Bars that reach the red line are still in progress.
+	</p>
+</div>

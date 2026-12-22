@@ -1,0 +1,32 @@
+---
+/** One entry in the open-source tools card. */
+import UnitTag from "./UnitTag.astro";
+import type { Tool } from "../data/projects";
+
+interface Props {
+	tool: Tool;
+}
+
+const { tool } = Astro.props;
+const [main, ...more] = tool.links;
+---
+
+<div class="flex gap-3">
+	<UnitTag symbol={tool.symbol} color={tool.color} />
+	<div class="min-w-0">
+		<a href={main.href} class="ink-link font-medium" target="_blank" rel="noopener">
+			{tool.title} ↗
+		</a>
+		<p class="mt-0.5 text-sm text-ink/80">{tool.oneLiner}</p>
+		<p class="mt-1 flex flex-wrap gap-x-3 font-mono text-[11px] text-pencil">
+			<span>{tool.stack.join(" · ")}</span>
+			{
+				more.map((l) => (
+					<a href={l.href} class="ink-link" target="_blank" rel="noopener">
+						{l.label} ↗
+					</a>
+				))
+			}
+		</p>
+	</div>
+</div>
