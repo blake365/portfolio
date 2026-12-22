@@ -107,20 +107,20 @@ export const flagships: Flagship[] = [
 		from: "2026-06",
 		status: "Active",
 		summary:
-			"Recreate famous geological places across the Earth. Each turn you play an Age Card, like Sea Rises, Dry Spell or Volcano Erupts, and watch the basin fill with a new layer. Then tap any layer to read what rock it is, when it formed and why.",
+			"Recreate famous geological places across the Earth. Each turn you play a card, like Sea Rises, Dry Spell or Volcano Erupts, and watch the basin fill with a new layer. Tap any layer to read what rock it is, when it formed and why.",
 		body: [
-			"Depositional is a geology puzzle game. You shape a basin over deep time, one age at a time. Each turn you're dealt three Age Cards: the sea rises, a dry spell sets in, or a volcano erupts. A short time-lapse plays out across the basin. Rivers drop gravel near the mountains, sand at the shore and mud offshore, shells pile up in warm shallows, and a drying lagoon crusts over with salt.",
-			"Nothing is scripted. The simulation follows the same rules geologists use to make sense of real rocks, so the same card can do different things depending on what's already there. Tap any layer to learn what rock it is, when it formed and why.",
-			"There are sixteen places, based on real ones: the Grand Canyon, the Burgess Shale, the India-Asia collision, Nevada's gold country, the last days of the dinosaurs and more. Each has its own bedrock, climate, deck of cards and ten challenges. Finish them and their cards join a sandbox where you can play for up to a hundred ages.",
+			"Depositional is a geology puzzle game. You shape a basin over deep time, one age at a time. Each turn you're dealt three Age Cards: the sea rises, a dry spell sets in, or a volcano erupts. A short time-lapse plays out across the basin. Rivers drop gravel near the mountains, sand at the shore and mud in deep water, shells pile up in warm shallows, and a drying lagoon crusts over with salt.",
+			"Nothing is scripted. The simulation follows the same rules geologists use to make sense of real rocks, so the same card can do different things depending on what's already there. Tap any layer to learn what rock it is, when it formed and why. The simulation can build over 70 different rocks.",
+			"There are sixteen levels inspired by real places: the Grand Canyon, the Burgess Shale, the India-Asia collision, Nevada's gold country, the last days of the dinosaurs and more. Each has its own bedrock, climate, deck of cards and ten challenges. Finish them and their cards join a sandbox where you can play for up to a hundred ages.",
 		],
 		features: [
 			"Play one of three Age Cards each turn and watch a new layer settle",
-			"Sixteen real places, each with its own deck and ten challenges",
+			"Sixteen levels, each with its own deck and ten challenges",
 			"Tap any layer to read how it formed; collect specimens in a cabinet",
 			"A sandbox with every card you've unlocked, for up to a hundred ages",
 		],
 		facts: [
-			{ label: "Real places", value: "16" },
+			{ label: "Levels", value: "16" },
 			{ label: "To start", value: "Free" },
 			{ label: "Full game", value: "$4.99" },
 		],
@@ -156,10 +156,11 @@ export const flagships: Flagship[] = [
 		from: "2025-04",
 		status: "Active",
 		summary:
-			"As you travel, Backseat Geologist tells you what rock you're crossing, how it got there and how old it is. It's hands free, works offline on saved routes, and covers pretty much anywhere.",
+			"As you travel, Backseat Geologist tells you what rock you're crossing, how it got there, how old it is, and more. It's hands free, works offline on saved routes, and covers pretty much anywhere.",
 		body: [
-			"As you travel, Backseat Geologist tells you what rock you're crossing, how it got there and how old it is. The descriptions play as audio, so you can listen without looking at the screen, with Siri, a home-screen widget and playback in the background.",
-			"Plan a drive before you leave: pick a ready-made route from experienced geologists, or build your own drive or hike, and save it with its descriptions and audio for when there's no signal. At an overlook, no route is needed. Point your phone at the view and it explains the geology you're looking at.",
+			"As you travel, Backseat Geologist tells you what rock you're crossing, how it got there, how old it is, and more. The descriptions play as audio, so you can listen without looking at the screen. There's also a home-screen widget and playback in the background.",
+			"Press the big play button to start explore mode, no preparation needed. It narrates new rocks as you cross them so you can take in the roadside scenery. Perfect for a road trip!",
+			"Plan a drive before you leave: pick a ready-made route from experienced geologists, or build your own drive or hike, and save it with its descriptions and audio for when there's no signal. At an overlook, point your phone at the view and it explains the geology you're looking at.",
 			"Tap anywhere on the geologic map to see the rock's description, where that spot sat on the globe when the rock formed, fossils found nearby, faults and the published map it all came from. Choose Kids, General or Enthusiast for how much detail you want, in any of seven languages. It's free to download, with paid plans for a higher quality voice and longer routes.",
 		],
 		features: [
@@ -201,10 +202,10 @@ export const flagships: Flagship[] = [
 		from: "2026-12",
 		status: "Active",
 		summary:
-			"More than nine thousand US geologic maps have cross sections drawn in the margin, and they only exist as pictures in PDFs. This reads them: where each section's line runs on the ground, its scale, and every rock unit as a polygon with the map's own symbol, name and age. Each section is checked against USGS elevation data before it ships. I'm building it to feed Backseat Geologist.",
+			"More than nine thousand US geologic maps have cross sections drawn in the margin, and they only exist as pictures in PDFs. This reads them: where each section's line exists on the ground, its scale, and every rock unit as a polygon with the map's symbol, name and age. Each section is checked against USGS elevation data before it ships. I'm building it to feed Backseat Geologist.",
 		body: [
 			"Geologic maps are published with cross sections drawn in the margin: a slice through the ground along a line on the map, showing which rock unit lies where at depth. More than nine thousand maps of the United States have them, and as far as I could find, nobody serves them as data. They exist only as drawings on PDFs.",
-			"The extractor reads those drawings. For each section it works out where the line runs on the ground, the vertical scale and where sea level is, the rock units as polygons in distance along the line and elevation (each with the map's own symbol, name, age and description), and the faults and contacts between them.",
+			"The extractor reads those drawings. For each section, it works out where the line runs on the ground, the vertical scale and where sea level is. Then it traces the faults, the contacts and every rock unit, and labels each unit with the map's own symbol, name, age and description. Everything is stored by distance along the line and elevation, so you can measure from it.",
 			"Then it checks its own work. A section that has been placed and scaled correctly has to match the USGS 3DEP elevation model along its line, so every section gets a pass, review or fail from that comparison. The output is open data in GeoPackage, GeoJSON, JSON and PNG, aligned with the USGS Geologic Map Schema (GeMS). The repo publishes its failure rates alongside its results.",
 		],
 		internals: [
@@ -214,8 +215,8 @@ export const flagships: Flagship[] = [
 			"Writes GeMS-aligned GeoPackage and JSON; a review tool keeps human corrections",
 		],
 		facts: [
-			{ label: "Sections", value: "589" },
-			{ label: "USGS maps", value: "233" },
+			{ label: "Sections (so far)", value: "500+" },
+			{ label: "USGS maps", value: "200+" },
 			{ label: "Maps with sections", value: "9,454" },
 		],
 		platforms: ["GeoPackage", "GeoJSON", "JSON", "PNG"],
