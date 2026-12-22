@@ -17,7 +17,8 @@ const nowYears = now.getFullYear() + (now.getMonth() + now.getDate() / 31) / 12;
 const pct = (y: number) => `${(((y - START) / span) * 100).toFixed(2)}%`;
 
 const units = [...flagships, ...tools];
-const START = Math.min(...units.map((u) => Number(u.from.slice(0, 4))));
+// Start at the half-year before the oldest project.
+const START = Math.floor(Math.min(...units.map((u) => toYears(u.from))) * 2) / 2;
 const END = now.getFullYear() + 1;
 const span = END - START;
 
@@ -31,7 +32,11 @@ const rows = units
 	})
 	.sort((a, b) => b.from - a.from);
 
-const years = Array.from({ length: span + 1 }, (_, i) => START + i);
+const firstYear = Math.ceil(START);
+const years = Array.from({ length: END - firstYear + 1 }, (_, i) => firstYear + i);
+const ticks = START < firstYear ? [START, ...years] : years;
+const tickLabel = (y: number) =>
+	y === END ? "" : `${y % 1 ? "Jul " : ""}’${String(Math.floor(y)).slice(2)}`;
 ---
 
 <div class="relative">
@@ -39,12 +44,12 @@ const years = Array.from({ length: span + 1 }, (_, i) => START + i);
 	<div class="ml-36 sm:ml-60">
 		<div class="relative h-5">
 			{
-				years.map((y) => (
+				ticks.map((y) => (
 					<span
-						class="absolute -translate-x-1/2 font-mono text-[11px] text-pencil"
+						class:list={["absolute -translate-x-1/2 whitespace-nowrap font-mono text-[11px] text-pencil", y % 1 && "max-[400px]:hidden"]}
 						style={`left:${pct(y)}`}
 					>
-						{y === END ? "" : `’${String(y).slice(2)}`}
+						{tickLabel(y)}
 					</span>
 				))
 			}
@@ -54,7 +59,7 @@ const years = Array.from({ length: span + 1 }, (_, i) => START + i);
 	<div class="relative">
 		<div class="pointer-events-none absolute inset-y-0 left-36 right-0 sm:left-60" aria-hidden="true">
 			{
-				years.map((y) => (
+				ticks.map((y) => (
 					<div class="absolute inset-y-0 border-l border-dashed border-rule/25" style={`left:${pct(y)}`} />
 				))
 			}
