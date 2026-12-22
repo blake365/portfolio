@@ -39,7 +39,8 @@ export type Status = "Active" | "Maintained" | "Dormant";
 
 /**
  * Map-unit identity and dated span. `from`/`to` are YYYY-MM; leave `to` off
- * for ongoing work. Spans default to GitHub repo creation → last push.
+ * for ongoing work. Spans run from the first commit, even if it was in an
+ * older or private repo, to the last push.
  */
 type Unit = {
 	symbol: string;
@@ -103,7 +104,7 @@ export const flagships: Flagship[] = [
 		kind: "game",
 		symbol: "Dp",
 		color: "#E9B872",
-		from: "2026-10",
+		from: "2026-06",
 		status: "Active",
 		summary:
 			"Recreate famous geological places across the Earth. Each turn you play an Age Card, like Sea Rises, Dry Spell or Volcano Erupts, and watch the basin fill with a new layer. Then tap any layer to read what rock it is, when it formed and why.",
@@ -152,7 +153,7 @@ export const flagships: Flagship[] = [
 		kind: "app",
 		symbol: "Bg",
 		color: "#A9CF7E",
-		from: "2025-05",
+		from: "2025-04",
 		status: "Active",
 		summary:
 			"As you travel, Backseat Geologist tells you what rock you're crossing, how it got there and how old it is. It's hands free, works offline on saved routes, and covers pretty much anywhere.",
@@ -275,7 +276,7 @@ export const tools: Tool[] = [
 		kind: "patch",
 		symbol: "Is",
 		color: "#E0B184",
-		from: "2026-12",
+		from: "2026-04", // from dated notes; first committed in December
 		oneLiner:
 			"Patches that speed up three tools for measuring ground movement from satellite radar: ISCE2, MintPy and SARvey. On MintPy's example dataset, the slowest step went from 160 seconds to 3 on an M5 Pro.",
 		stack: ["Python", "Numba", "Metal", "C", "Fortran"],
