@@ -23,7 +23,7 @@ import moccasinExtracted from "../assets/xsection/moccasin-A-extracted.png";
  */
 export type Link = { label: string; href?: string };
 
-export type Kind = "game" | "app" | "data" | "map" | "tool";
+export type Kind = "game" | "app" | "data" | "map" | "patch" | "tool";
 
 /** Lithology pattern (an SVG in /public) and label for each kind. */
 export const lithology: Record<Kind, { pattern: string; label: string }> = {
@@ -31,6 +31,7 @@ export const lithology: Record<Kind, { pattern: string; label: string }> = {
 	app: { pattern: "317-K.svg", label: "Mobile app" },
 	data: { pattern: "230-K.svg", label: "Open data" },
 	map: { pattern: "306-K.svg", label: "Map tool" },
+	patch: { pattern: "427-K.svg", label: "Patches" },
 	tool: { pattern: "303-K.svg", label: "MCP server" },
 };
 
@@ -268,6 +269,17 @@ export const tools: Tool[] = [
 				href: "https://github.com/UW-Macrostrat/macrostrat-api/pull/286",
 			},
 		],
+	},
+	{
+		title: "InSAR on Apple Silicon",
+		kind: "patch",
+		symbol: "Is",
+		color: "#E0B184",
+		from: "2026-12",
+		oneLiner:
+			"Patches that speed up three tools for measuring ground movement from satellite radar: ISCE2, MintPy and SARvey. On MintPy's example dataset, the slowest step went from 160 seconds to 3 on an M5 Pro.",
+		stack: ["Python", "Numba", "Metal", "C", "Fortran"],
+		links: [{ label: "GitHub", href: "https://github.com/blake365/insar-apple-silicon" }],
 	},
 	{
 		title: "Macrostrat MCP",
