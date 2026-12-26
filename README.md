@@ -1,11 +1,16 @@
 # Portfolio site
 
-Blake Morgan's portfolio — a single static page built with [Astro](https://astro.build/)
+Blake Morgan's portfolio, a static site built with [Astro](https://astro.build/)
 and [Tailwind CSS](https://tailwindcss.com/), deployed to
 [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/)
 via Static Assets.
 
-The site ships **zero JavaScript**: project data lives in `src/data/projects.ts`,
+Two parts use JavaScript. The live API demo, short on the home page and full on the
+cross section extractor's page (`src/components/SectionDemo.astro`), calls
+`sections.backseatgeologist.com` from the browser. The timeline
+(`src/components/Timeline.astro`) moves its "now" line to the visitor's date.
+
+Project data lives in `src/data/projects.ts`,
 images are optimized at build time by `astro:assets`, icons are inlined SVGs
 (`src/components/Icon.astro`), and the entrance fade-ins are pure CSS.
 

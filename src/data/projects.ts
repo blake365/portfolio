@@ -84,6 +84,8 @@ export type Flagship = Unit & {
 	 * "section" for before/after pairs of long, short cross sections.
 	 */
 	shotShape: "wide" | "phone" | "section";
+	/** Shows the cross sections API demo: a short one on the home page, the full one on the project page. */
+	demo?: boolean;
 };
 
 /** A smaller open-source project: one entry in the tools card. */
@@ -202,27 +204,31 @@ export const flagships: Flagship[] = [
 		from: "2026-12",
 		status: "Active",
 		summary:
-			"More than nine thousand US geologic maps have cross sections drawn in the margin, and they only exist as pictures in PDFs. This reads them: where each section's line exists on the ground, its scale, and every rock unit as a polygon with the map's symbol, name and age. Each section is checked against USGS elevation data before it ships. I'm building it to feed Backseat Geologist.",
+			"More than nine thousand US geologic maps have cross sections drawn in the margin, and they only exist as pictures in PDFs. This reads them: where each section's line exists on the ground, its scale, and every rock unit as a polygon with the map's symbol, name and age. Each section is checked against USGS elevation data before it ships. I'm building it to feed Backseat Geologist, and there's now an open API, in alpha, that tells you what a section draws beneath any point near it.",
 		body: [
-			"Geologic maps are published with cross sections drawn in the margin: a slice through the ground along a line on the map, showing which rock unit lies where at depth. More than nine thousand maps of the United States have them, and as far as I could find, nobody serves them as data. They exist only as drawings on PDFs.",
+			"Geologic maps are published with cross sections drawn in the margin: a slice through the ground along a line on the map, showing which rock unit lies where at depth. More than nine thousand maps of the United States have them, and as far as I could find, nobody served them as data. They existed only as drawings on PDFs.",
 			"The extractor reads those drawings. For each section, it works out where the line runs on the ground, the vertical scale and where sea level is. Then it traces the faults, the contacts and every rock unit, and labels each unit with the map's own symbol, name, age and description. Everything is stored by distance along the line and elevation, so you can measure from it.",
 			"It also checks its own work, in two ways. First, is the section in the right place? Its ground surface has to match the USGS 3DEP elevation model along its line, or it isn't released. Second, are the geologic units named? At least three quarters of the section has to be filled with units matched by name to the map's legend, and their colors have to agree. A section that does well on both is marked pass. The rest are marked for review. The output is open data in GeoPackage, GeoJSON, JSON and PNG, aligned with the USGS Geologic Map Schema (GeMS). The repo publishes its failure rates alongside its results.",
+			"The data also has an open API, now in alpha. Give it a point in the US and it returns the sections nearby, how far away each one is, and the rock each one draws underground, with names, ages, depths and any faults crossed. Every answer carries the section's grades and the credit for its source map. The demo on this page calls it as you move.",
 		],
 		internals: [
 			"Finds the section on a map plate and reads its line, vertical scale and sea level",
 			"Names units from vector fills, OCR on scans, or a vision model for century-old folios",
 			"Checks each section's ground surface against the USGS 3DEP elevation model",
 			"Writes GeMS-aligned GeoPackage and JSON; a review tool keeps human corrections",
+			"Serves each release through a read-only API on Cloudflare Workers, with D1 for lookups and R2 for files",
 		],
 		facts: [
-			{ label: "Sections (so far)", value: "500+" },
-			{ label: "USGS maps", value: "200+" },
+			{ label: "Sections (so far)", value: "1,700+" },
+			{ label: "USGS maps", value: "580" },
 			{ label: "Maps with sections", value: "9,454" },
 		],
 		platforms: ["GeoPackage", "GeoJSON", "JSON", "PNG"],
 		platformsLabel: "Formats",
-		stack: ["Python", "OpenCV", "PyMuPDF", "Shapely", "pyproj", "SciPy", "USGS 3DEP"],
+		stack: ["Python", "OpenCV", "PyMuPDF", "Shapely", "pyproj", "SciPy", "USGS 3DEP", "TypeScript", "Cloudflare Workers"],
 		links: [
+			{ label: "API docs (alpha)", href: "https://sections.backseatgeologist.com/docs" },
+			{ label: "Section map", href: "https://sections.backseatgeologist.com/map" },
 			{ label: "GitHub", href: "https://github.com/blake365/xsection-extractor" },
 			{ label: "Data releases", href: "https://github.com/blake365/xsection-extractor/releases" },
 			{ label: "Format spec", href: "https://github.com/blake365/xsection-extractor/blob/main/SPEC.md" },
@@ -250,6 +256,7 @@ export const flagships: Flagship[] = [
 			},
 		],
 		shotShape: "section",
+		demo: true,
 	},
 ];
 

@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Remarks from "../components/Remarks.astro";
+import SectionDemo from "../components/SectionDemo.astro";
 import Shots from "../components/Shots.astro";
 import UnitTag from "../components/UnitTag.astro";
 import { flagships, lithology, yearOf, type Flagship } from "../data/projects";
@@ -46,6 +47,14 @@ const list = project.features
 		>
 			<Shots project={project} large eager />
 		</section>
+
+		{
+			project.demo && (
+				<section id="demo" class="card scroll-mt-4 p-5 sm:p-7 lg:col-span-12">
+					<SectionDemo />
+				</section>
+			)
+		}
 
 		<article class="card p-5 sm:p-7 lg:col-span-8">
 			<div class="max-w-2xl space-y-4 leading-relaxed">

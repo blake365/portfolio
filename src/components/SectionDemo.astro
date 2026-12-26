@@ -1,0 +1,451 @@
+---
+/**
+ * A live look at the cross sections API: move along a printed section and the
+ * API answers with the rock beneath that spot. The first section's image is in
+ * the page itself; everything else is asked for once the demo nears the screen.
+ */
+interface Props {
+	/** The home page's version: one section, without the request and response. */
+	compact?: boolean;
+	/** Where the compact version links for the full one. */
+	fullHref?: string;
+	/** Background style behind the compact version's rock column. */
+	accent?: string;
+}
+
+const { compact = false, fullHref, accent } = Astro.props;
+
+const API = "https://sections.backseatgeologist.com";
+
+/** `start` is where the marker begins, in meters along the line. */
+const fishCreek = { uid: "ngmdb:96925:C", place: "Fish Creek, Idaho", start: 5900, width: 2900, height: 776 };
+const moccasin = { uid: "ngmdb:9171:A", place: "Moccasin Mountains, Montana", start: 7800, width: 2464, height: 559 };
+const deathValley = { uid: "ngmdb:97960:A", place: "Death Valley, California", start: 9000, width: 2109, height: 656 };
+
+// The home page already shows Fish Creek's section just above the demo.
+const examples = compact ? [deathValley] : [fishCreek, moccasin, deathValley];
+const first = examples[0];
+const Heading = compact ? "h3" : "h2";
+---
+
+<section-demo
+	class:list={["block", compact && "lg:grid lg:grid-cols-12"]}
+	data-api={API}
+	data-uid={first.uid}
+	data-place={first.place}
+	data-start={first.start}
+>
+	<div class:list={[compact && "min-w-0 p-4 sm:p-6 lg:col-span-7 lg:border-r-2 lg:border-rule"]}>
+		<div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+			<div>
+				<p class="log-label mb-1">Live demo · API in alpha</p>
+				<Heading class:list={["font-serif font-bold leading-tight", compact ? "text-2xl" : "text-3xl"]}>
+					{compact ? `What's under ${first.place.split(",")[0]}?` : "What's underground here?"}
+				</Heading>
+				<p class="mt-1 max-w-2xl text-ink/80">
+					Move along the section. The API returns the rock beneath the marker, from the
+					surface down.
+				</p>
+			</div>
+			{
+				!compact && (
+					<div class="flex flex-wrap gap-2 lg:shrink-0" role="group" aria-label="Choose a section">
+						{examples.map((e, i) => (
+							<button
+								type="button"
+								data-uid={e.uid}
+								data-place={e.place}
+								data-start={e.start}
+								aria-pressed={i === 0 ? "true" : "false"}
+								class="border-[1.5px] border-rule bg-beige px-3 py-1.5 text-sm font-medium transition hover:bg-moss hover:text-paper aria-pressed:bg-moss aria-pressed:text-paper"
+							>
+								{e.place}
+							</button>
+						))}
+					</div>
+				)
+			}
+		</div>
+
+		<figure class="mt-4">
+			<div
+				data-drawing
+				class="relative cursor-ew-resize touch-pan-y select-none overflow-hidden border-[1.5px] border-rule bg-white"
+			>
+				<img
+					data-image
+					src={`${API}/v1/sections/${first.uid}/image`}
+					alt={`Printed cross section, ${first.place}`}
+					width={first.width}
+					height={first.height}
+					draggable="false"
+					loading="lazy"
+					class="block h-auto w-full"
+				/>
+				<div data-marker hidden class="pointer-events-none absolute inset-y-0 -ml-px w-0.5 bg-ink">
+					<span
+						data-dot
+						class="absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-ink bg-white"
+					></span>
+				</div>
+			</div>
+			<input
+				data-slider
+				type="range"
+				min="0"
+				max="20000"
+				step="50"
+				value={first.start}
+				disabled
+				aria-label="Distance along the section, in meters"
+				class="mt-2 block w-full accent-moss"
+			/>
+			<figcaption data-credit class="min-h-8 font-mono text-[11px] text-pencil"></figcaption>
+		</figure>
+
+		<noscript><p class="mt-3">The demo needs JavaScript. The API docs show the same thing in text.</p></noscript>
+	</div>
+
+	<div
+		class:list={[
+			compact
+				? "flex min-w-0 flex-col justify-center border-t-2 border-rule p-4 sm:p-6 lg:col-span-5 lg:border-t-0"
+				: "mt-4 grid gap-5 lg:grid-cols-2",
+		]}
+		style={compact ? accent : undefined}
+	>
+		<div class:list={["min-w-0", compact && "border-[1.5px] border-rule bg-paper p-3 sm:p-4"]}>
+			<p data-status role="status" class="log-label mb-2 !text-ink">Loading the section</p>
+			<div data-column class:list={["relative", compact ? "h-[300px]" : "h-[340px]"]}></div>
+			<p data-faults class="mt-2 min-h-10 text-sm text-pencil"></p>
+			{
+				compact && (
+					<p class="mt-3 text-sm">
+						<a class="ink-link font-medium" href={fullHref}>
+							See more sections and the API's responses →
+						</a>
+					</p>
+				)
+			}
+		</div>
+		{
+			!compact && (
+				<div class="min-w-0">
+					<h3 class="log-label mb-2 !text-ink">The request and its response</h3>
+					<a
+						data-url
+						target="_blank"
+						rel="noopener"
+						class="ink-link block min-h-8 break-all font-mono text-xs"
+					/>
+					<pre
+						data-json
+						tabindex="0"
+						aria-label="Response"
+						class="mt-2 h-[320px] overflow-auto border border-rule/40 bg-beige/60 p-3 font-mono text-[11px] leading-relaxed"
+					/>
+				</div>
+			)
+		}
+	</div>
+
+	{
+		!compact && (
+			<>
+				<p class="mt-4 text-sm text-ink/80">
+					Free, with no key. It's an early version, and some sections are misplaced or misread,
+					so don't rely on it for decisions about land, water or safety. Data:{" "}
+					<a class="ink-link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+				</p>
+				<p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+					<a class="ink-link" href={`${API}/docs`} target="_blank" rel="noopener">API docs ↗</a>
+					<a class="ink-link" href={`${API}/map`} target="_blank" rel="noopener">Map of every section ↗</a>
+				</p>
+			</>
+		)
+	}
+</section-demo>
+
+<script>
+	// The parts of the API's answers the demo reads. Its docs describe the rest.
+	type Layer = {
+		kind: "unit" | "unidentified" | "blank";
+		top_depth_m: number;
+		bottom_depth_m: number;
+		thickness_m: number;
+		symbol: string | null;
+		name: string | null;
+		age: string | null;
+		color: string | null;
+	};
+	type Column = { layers: Layer[]; faults: { depth_m: number }[] };
+	type Place = {
+		position: { along_m: number; image_marker: { x: number; y: number | null } };
+		column: Column;
+	};
+	type Section = {
+		properties: {
+			label: string;
+			length_m: number;
+			map: { credit: string };
+			image: { width: number; height: number; extent: { x_min: number; x_max: number } };
+		};
+	};
+
+	const meters = (m: number) => `${Math.round(m).toLocaleString("en-US")} m`;
+
+	async function get<T>(url: string): Promise<T> {
+		const res = await fetch(url);
+		const body = await res.json().catch(() => null);
+		if (!res.ok) throw new Error(body?.error?.message ?? `The API answered ${res.status}`);
+		return body;
+	}
+
+	function svg(name: string, attributes: Record<string, string | number>) {
+		const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+		for (const [k, v] of Object.entries(attributes)) el.setAttribute(k, String(v));
+		return el;
+	}
+
+	function layerName(l: Layer) {
+		if (l.kind === "blank") return "Nothing drawn";
+		if (l.kind === "unidentified") return "Unit not identified";
+		return [l.symbol, l.name].filter(Boolean).join("  ");
+	}
+
+	/** Draws a column to scale, each layer tied by a line to its name. Names are spread so none overlap. */
+	function drawColumn(box: HTMLElement, { layers, faults }: Column) {
+		box.replaceChildren();
+		box.style.height = "";
+		if (!layers.length) {
+			box.textContent = "The section draws nothing here.";
+			return;
+		}
+		// Taller than usual when the names wouldn't fit under each other.
+		const needed = layers.length * 18 + 16;
+		if (needed > box.clientHeight) box.style.height = `${needed}px`;
+
+		const top = 8;
+		const tall = box.clientHeight - 16;
+		const [left, wide, names] = box.clientWidth < 360 ? [44, 36, 108] : [48, 64, 144];
+		const depth = layers[layers.length - 1].bottom_depth_m;
+		const y = (d: number) => top + (d / depth) * tall;
+
+		const gap = Math.min(40, tall / layers.length);
+		const at = layers.map((l) => (y(l.top_depth_m) + y(l.bottom_depth_m)) / 2);
+		for (let i = 0; i < at.length; i++) at[i] = Math.max(at[i], i ? at[i - 1] + gap : top + gap / 2);
+		for (let i = at.length - 1; i >= 0; i--)
+			at[i] = Math.min(at[i], i < at.length - 1 ? at[i + 1] - gap : top + tall - gap / 2);
+
+		const art = svg("svg", { "aria-hidden": "true", class: "absolute inset-0 h-full w-full overflow-visible" });
+		const step = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((s) => depth / s <= 6) ?? 10000;
+		for (let d = 0; d <= depth; d += step) {
+			art.append(svg("line", { x1: left - 6, x2: left, y1: y(d), y2: y(d), stroke: "#2A2723" }));
+			const tick = svg("text", {
+				x: left - 9,
+				y: y(d) + 4,
+				"text-anchor": "end",
+				class: "fill-pencil font-mono text-[11px]",
+			});
+			tick.textContent = d.toLocaleString("en-US");
+			art.append(tick);
+		}
+
+		const list = document.createElement("ol");
+		layers.forEach((l, i) => {
+			const [a, b] = [y(l.top_depth_m), y(l.bottom_depth_m)];
+			art.append(
+				svg("rect", {
+					x: left,
+					y: a,
+					width: wide,
+					height: Math.max(0.5, b - a),
+					fill: l.color ?? "transparent",
+					stroke: "#2A2723",
+					"stroke-width": 0.75,
+				}),
+				svg("polyline", {
+					points: `${left + wide},${(a + b) / 2} ${left + wide + 8},${(a + b) / 2} ${names - 12},${at[i]} ${names - 5},${at[i]}`,
+					fill: "none",
+					stroke: "#6B6356",
+					"stroke-opacity": 0.6,
+				}),
+			);
+			const roomy = gap >= 34;
+			const row = document.createElement("li");
+			row.className = `absolute right-0 -translate-y-1/2 text-sm leading-tight ${roomy ? "" : "flex items-baseline gap-2"}`;
+			row.style.cssText = `top:${at[i]}px;left:${names}px`;
+			const name = document.createElement("span");
+			name.className = "block truncate font-medium";
+			name.textContent = layerName(l);
+			const more = document.createElement("span");
+			more.className = `block text-xs text-pencil ${roomy ? "truncate" : "shrink-0"}`;
+			more.textContent = [meters(l.thickness_m), roomy && l.age].filter(Boolean).join(", ");
+			row.title = [layerName(l), meters(l.thickness_m), l.age].filter(Boolean).join(", ");
+			row.append(name, more);
+			list.append(row);
+		});
+		for (const f of faults) {
+			art.append(
+				svg("line", {
+					x1: left - 4,
+					x2: left + wide + 4,
+					y1: y(f.depth_m),
+					y2: y(f.depth_m),
+					stroke: "#1F1D1A",
+					"stroke-width": 3,
+				}),
+			);
+		}
+		box.append(art, list);
+	}
+
+	function faultNote(faults: Column["faults"]) {
+		if (!faults.length) return "";
+		const depths = new Intl.ListFormat("en-US").format(faults.map((f) => meters(f.depth_m)));
+		return `${faults.length === 1 ? "The thick line is a fault" : "The thick lines are faults"}, ${depths} down.`;
+	}
+
+	class SectionDemo extends HTMLElement {
+		api = this.dataset.api!;
+		drawing = this.find("drawing");
+		image = this.find<HTMLImageElement>("image");
+		marker = this.find("marker");
+		dot = this.find("dot");
+		slider = this.find<HTMLInputElement>("slider");
+		status = this.find("status");
+		column = this.find("column");
+		// Only the full version has these.
+		link = this.querySelector<HTMLAnchorElement>("[data-url]");
+		json = this.querySelector<HTMLElement>("[data-json]");
+		buttons = [...this.querySelectorAll<HTMLButtonElement>("button[data-uid]")];
+
+		/** The section on show, once it has loaded. */
+		current: { uid: string; x_min: number; x_max: number } | null = null;
+		/** The section last picked, which may still be loading. */
+		picked = "";
+		wanted: number | null = null;
+		busy = false;
+
+		find<T extends HTMLElement = HTMLElement>(name: string) {
+			return this.querySelector<T>(`[data-${name}]`)!;
+		}
+
+		connectedCallback() {
+			for (const b of this.buttons) b.addEventListener("click", () => this.pick(b));
+			this.slider.addEventListener("input", () => this.go(Number(this.slider.value)));
+			const follow = (e: PointerEvent) => {
+				if (!this.current) return;
+				const { x_min, x_max } = this.current;
+				const r = this.drawing.getBoundingClientRect();
+				const before = this.slider.value;
+				// The slider rounds to its step and keeps to the line's ends.
+				this.slider.value = String(x_min + ((e.clientX - r.left) / r.width) * (x_max - x_min));
+				if (this.slider.value !== before) this.go(Number(this.slider.value));
+			};
+			this.drawing.addEventListener("pointermove", follow);
+			this.drawing.addEventListener("pointerdown", follow);
+
+			const near = new IntersectionObserver(
+				([entry]) => {
+					if (!entry.isIntersecting) return;
+					near.disconnect();
+					this.pick(this);
+				},
+				{ rootMargin: "400px" },
+			);
+			near.observe(this);
+		}
+
+		fail(error: unknown) {
+			// fetch throws a TypeError when it gets no answer at all.
+			this.status.textContent =
+				error instanceof TypeError || !(error instanceof Error)
+					? "The API didn't answer. Try again in a minute."
+					: error.message;
+			this.column.replaceChildren();
+			this.column.style.height = "";
+			this.find("faults").textContent = "";
+			if (this.json) this.json.textContent = "";
+		}
+
+		/** Shows the section named by the data attributes of a button, or of the demo itself. */
+		async pick(from: HTMLElement) {
+			const uid = from.dataset.uid!;
+			this.picked = uid;
+			this.current = null;
+			this.wanted = null;
+			this.slider.disabled = true;
+			for (const b of this.buttons) b.setAttribute("aria-pressed", String(b.dataset.uid === uid));
+			this.status.textContent = "Loading the section";
+			try {
+				const { properties: s } = await get<Section>(`${this.api}/v1/sections/${uid}`);
+				if (this.picked !== uid) return;
+				this.marker.hidden = true;
+				this.image.width = s.image.width;
+				this.image.height = s.image.height;
+				this.image.alt = `Printed cross section ${s.label}, ${from.dataset.place}`;
+				const src = `${this.api}/v1/sections/${uid}/image`;
+				if (this.image.src !== src) this.image.src = src;
+				this.find("credit").textContent = `${s.label} · ${s.map.credit.replace(/\s+/g, " ")}`;
+
+				this.current = { uid, ...s.image.extent };
+				// The slider runs under the line itself, not the image's margins; its thumb is about 16px.
+				this.slider.max = String(Math.floor(s.length_m));
+				this.slider.style.marginLeft = `calc(${100 * this.share(0)}% - 8px)`;
+				this.slider.style.width = `calc(${100 * (this.share(s.length_m) - this.share(0))}% + 16px)`;
+				this.slider.value = from.dataset.start!;
+				this.slider.disabled = false;
+				this.go(Number(this.slider.value));
+			} catch (error) {
+				if (this.picked === uid) this.fail(error);
+			}
+		}
+
+		share(x: number) {
+			const { x_min, x_max } = this.current!;
+			return (x - x_min) / (x_max - x_min);
+		}
+
+		/**
+		 * One request at a time and at most five a second, so that dragging stays under the API's
+		 * 300 a minute. While one is out, only the latest place asked for is kept.
+		 */
+		async go(x: number) {
+			this.marker.style.left = `${100 * this.share(x)}%`;
+			this.marker.hidden = false;
+			this.wanted = x;
+			if (this.busy) return;
+			this.busy = true;
+			while (this.wanted !== null && this.current) {
+				const { uid } = this.current;
+				const url = `${this.api}/v1/sections/${uid}/column?x=${this.wanted}`;
+				this.wanted = null;
+				try {
+					const place = await get<Place>(url);
+					if (this.current?.uid === uid) this.show(url, place);
+				} catch (error) {
+					if (this.current?.uid === uid) this.fail(error);
+				}
+				await new Promise((done) => setTimeout(done, 200));
+			}
+			this.busy = false;
+		}
+
+		show(url: string, place: Place) {
+			const { along_m, image_marker } = place.position;
+			this.dot.hidden = image_marker.y === null;
+			if (image_marker.y !== null) this.dot.style.top = `${100 * image_marker.y}%`;
+			this.status.textContent = `${meters(along_m)} along, depths in meters`;
+			this.slider.setAttribute("aria-valuetext", meters(along_m));
+			drawColumn(this.column, place.column);
+			this.find("faults").textContent = faultNote(place.column.faults);
+			if (this.link && this.json) {
+				this.link.href = url;
+				this.link.textContent = `GET ${url}`;
+				this.json.textContent = JSON.stringify(place, null, 2);
+			}
+		}
+	}
+	customElements.define("section-demo", SectionDemo);
+</script>

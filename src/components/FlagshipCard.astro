@@ -4,6 +4,7 @@
  * on the other filled with the project's unit color and lithology pattern.
  */
 import Remarks from "./Remarks.astro";
+import SectionDemo from "./SectionDemo.astro";
 import Shots from "./Shots.astro";
 import UnitTag from "./UnitTag.astro";
 import { lithology, yearOf, type Flagship } from "../data/projects";
@@ -18,6 +19,7 @@ interface Props {
 
 const { project: p, mediaSide, eager = false, class: className, style } = Astro.props;
 const href = `/${p.slug}`;
+const accent = `background:linear-gradient(rgba(241,234,219,.55),rgba(241,234,219,.55)),url(/${lithology[p.kind].pattern}),${p.color}`;
 const left = mediaSide === "left";
 const list = p.features
 	? { title: "Features", lines: p.features }
@@ -48,7 +50,7 @@ const list = p.features
 			"order-2 flex flex-col justify-center border-t-2 border-rule p-4 sm:p-6 lg:col-span-7 lg:border-t-0",
 			left && "lg:order-1 lg:border-r-2",
 		]}
-		style={`background:linear-gradient(rgba(241,234,219,.55),rgba(241,234,219,.55)),url(/${lithology[p.kind].pattern}),${p.color}`}
+		style={accent}
 	>
 		<a href={href} aria-label={`${p.title} details`}>
 			<Shots project={p} eager={eager} />
@@ -67,4 +69,11 @@ const list = p.features
 			</ul>
 		</div>
 	</div>
+	{
+		p.demo && (
+			<div class="order-3 border-t-2 border-rule lg:col-span-12">
+				<SectionDemo compact accent={accent} fullHref={`${href}#demo`} />
+			</div>
+		)
+	}
 </article>
