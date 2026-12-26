@@ -1,11 +1,15 @@
 ---
 /**
- * "Correlation of map units": every project as a bar on a shared time axis,
+ * The timeline of projects: every project as a bar on a shared time axis,
  * filled with its unit color and lithology pattern. Youngest on top.
+ *
+ * Positions are CSS math on two variables, --now and --end (the axis's last
+ * year). The build sets them, and the script at the bottom sets them again to
+ * the visitor's date, so the page stays current between deploys.
  */
 import { flagships, tools, lithology } from "../data/projects";
+import { dateToYears } from "../data/time";
 import UnitTag from "./UnitTag.astro";
-
 
 const toYears = (ym: string) => {
 	const [y, m] = ym.split("-").map(Number);
@@ -13,33 +17,35 @@ const toYears = (ym: string) => {
 };
 
 const now = new Date();
-const nowYears = now.getFullYear() + (now.getMonth() + now.getDate() / 31) / 12;
-const pct = (y: number) => `${(((y - START) / span) * 100).toFixed(2)}%`;
+/** Where a year falls on the axis. Takes a number or a CSS expression for one. */
+const pct = (y: number | string) => `calc((${y} - ${START}) / (var(--end) - ${START}) * 100%)`;
 
 const units = [...flagships, ...tools];
 // Start at the half-year before the oldest project.
 const START = Math.floor(Math.min(...units.map((u) => toYears(u.from))) * 2) / 2;
 const END = now.getFullYear() + 1;
-const span = END - START;
+// Ticks for later years are in the page, hidden until the axis reaches them.
+const LAST = END + 10;
 
 const rows = units
 	.map((u) => {
 		const from = toYears(u.from);
 		// Give very short projects a visible minimum length (about 2 months),
 		// shifting the start back if needed so the bar never passes the "now" line.
-		const end = Math.min(Math.max(u.to ? toYears(u.to) + 1 / 12 : nowYears, from + 1 / 6), nowYears);
-		return { u, from: Math.min(from, end - 1 / 6), to: end, ongoing: !u.to };
+		const end = u.to ? `min(${Math.max(toYears(u.to) + 1 / 12, from + 1 / 6)}, var(--now))` : "var(--now)";
+		const start = `min(${from}, ${end} - ${1 / 6})`;
+		const width = `calc((${end} - ${start}) / (var(--end) - ${START}) * 100%)`;
+		return { u, from, left: pct(start), width, ongoing: !u.to };
 	})
 	.sort((a, b) => b.from - a.from);
 
 const firstYear = Math.ceil(START);
-const years = Array.from({ length: END - firstYear + 1 }, (_, i) => firstYear + i);
+const years = Array.from({ length: LAST - firstYear + 1 }, (_, i) => firstYear + i);
 const ticks = START < firstYear ? [START, ...years] : years;
-const tickLabel = (y: number) =>
-	y === END ? "" : `${y % 1 ? "Jul " : ""}’${String(Math.floor(y)).slice(2)}`;
+const tickLabel = (y: number) => `${y % 1 ? "Jul " : ""}’${String(Math.floor(y)).slice(2)}`;
 ---
 
-<div class="relative">
+<div class="relative pb-3" data-timeline style={`--now:${dateToYears(now)};--end:${END}`}>
 	<!-- Year gridlines and labels -->
 	<div class="ml-36 sm:ml-60">
 		<div class="relative h-5">
@@ -48,6 +54,8 @@ const tickLabel = (y: number) =>
 					<span
 						class:list={["absolute -translate-x-1/2 whitespace-nowrap font-mono text-[11px] text-pencil", y % 1 && "max-[400px]:hidden"]}
 						style={`left:${pct(y)}`}
+						data-label={y}
+						hidden={y >= END}
 					>
 						{tickLabel(y)}
 					</span>
@@ -60,16 +68,16 @@ const tickLabel = (y: number) =>
 		<div class="pointer-events-none absolute inset-y-0 left-36 right-0 sm:left-60" aria-hidden="true">
 			{
 				ticks.map((y) => (
-					<div class="absolute inset-y-0 border-l border-dashed border-rule/25" style={`left:${pct(y)}`} />
+					<div class="absolute inset-y-0 border-l border-dashed border-rule/25" style={`left:${pct(y)}`} data-line={y} hidden={y > END} />
 				))
 			}
-			<div class="absolute inset-y-0 border-l-2 border-rust" style={`left:${pct(nowYears)}`}>
-				<span class="absolute -top-5 right-0 translate-x-1 font-mono text-[10px] uppercase text-rust">now</span>
+			<div class="absolute inset-y-0 border-l-2 border-rust" style={`left:${pct("var(--now)")}`}>
+				<span class="absolute -bottom-4 right-0 translate-x-1 font-mono text-[10px] uppercase text-rust">now</span>
 			</div>
 		</div>
 		<ul>
 		{
-			rows.map(({ u, from, to, ongoing }) => (
+			rows.map(({ u, left, width, ongoing }) => (
 				<li class="flex items-center py-[3px]">
 					<span class="flex w-36 shrink-0 items-center gap-2 pr-2 sm:w-60">
 						<UnitTag symbol={u.symbol} color={u.color} />
@@ -81,7 +89,7 @@ const tickLabel = (y: number) =>
 								"absolute inset-y-0 border-[1.5px] border-rule",
 								ongoing && "border-r-0",
 							]}
-							style={`left:${pct(from)};width:calc(${pct(to)} - ${pct(from)});background:url(/${lithology[u.kind].pattern}),${u.color}`}
+							style={`left:${left};width:${width};background:url(/${lithology[u.kind].pattern}),${u.color}`}
 							title={`${u.from} – ${u.to ?? "now"}`}
 						/>
 					</span>
@@ -91,3 +99,16 @@ const tickLabel = (y: number) =>
 		</ul>
 	</div>
 </div>
+
+<script>
+	import { dateToYears } from "../data/time";
+
+	const timeline = document.querySelector<HTMLElement>("[data-timeline]")!;
+	const now = new Date();
+	const end = now.getFullYear() + 1;
+	timeline.style.setProperty("--now", String(dateToYears(now)));
+	timeline.style.setProperty("--end", String(end));
+	// The axis's last year has a line but no label.
+	for (const el of timeline.querySelectorAll<HTMLElement>("[data-label]")) el.hidden = Number(el.dataset.label) >= end;
+	for (const el of timeline.querySelectorAll<HTMLElement>("[data-line]")) el.hidden = Number(el.dataset.line) > end;
+</script>

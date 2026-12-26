@@ -285,6 +285,7 @@ export const tools: Tool[] = [
 		symbol: "Is",
 		color: "#E0B184",
 		from: "2026-04", // from dated notes; first committed in December
+		to: "2026-12",
 		oneLiner:
 			"Patches that speed up three tools for measuring ground movement from satellite radar: ISCE2, MintPy and SARvey. On MintPy's example dataset, the slowest step went from 160 seconds to 3 on an M5 Pro.",
 		stack: ["Python", "Numba", "Metal", "C", "Fortran"],
